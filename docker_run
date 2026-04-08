@@ -1,0 +1,16 @@
+#!/bin/bash
+
+DOCKER_IMAGE_NAME="rustfmt-1.93"
+DOCKER_IMAGE_TAG="1.0"
+DOCKER_IMAGE_FULLNAME="${DOCKER_IMAGE_NAME}:${DOCKER_IMAGE_TAG}"
+
+if [ -z "$(docker images -q ${DOCKER_IMAGE_FULLNAME})" ]; then
+    echo "Building image ${DOCKER_IMAGE_FULLNAME}"
+    docker build -t ${DOCKER_IMAGE_FULLNAME} .
+fi
+
+docker run --rm \
+    -v "$PWD":/usr/src/myapp \
+    -u $(id -u):$(id -g) \
+    -w /usr/src/myapp \
+    ${DOCKER_IMAGE_FULLNAME} "$@"
