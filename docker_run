@@ -1,7 +1,7 @@
 #!/bin/bash
 
 DOCKER_IMAGE_NAME="rustfmt-1.93"
-DOCKER_IMAGE_TAG="1.0"
+DOCKER_IMAGE_TAG="1.1"
 DOCKER_IMAGE_FULLNAME="${DOCKER_IMAGE_NAME}:${DOCKER_IMAGE_TAG}"
 
 if [ -z "$(docker images -q ${DOCKER_IMAGE_FULLNAME})" ]; then
