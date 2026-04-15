@@ -1,14 +1,20 @@
-build: format
+build:
 	cargo build --release
 
-test: format
+test:
 	cargo test -- --nocapture
+
+format-dry:
+	@cargo fmt --check
 
 format:
 	@cargo fmt
 
-lint:
+lint-dry:
 	@cargo clippy
+
+lint:
+	@cargo clippy --fix --allow-dirty
 
 clean:
 	@rm -rf ./target/
