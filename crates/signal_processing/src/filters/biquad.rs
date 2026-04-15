@@ -1,5 +1,25 @@
 use crate::filter::Filter;
 
+pub fn calc_omega(fs: f64, fc: f64) -> f64 {
+    if fs <= 0.0 {
+        panic!("Sampling frequency must be a positive number");
+    }
+    if fc <= 0.0 {
+        panic!("Corner frequency must be a positive number");
+    }
+    if fc > fs / 2.0 {
+        panic!("Corner frequency is above the Nyquist frequency");
+    }
+    2.0 * std::f64::consts::PI * fc / fs
+}
+
+pub fn calc_alpha(omega: f64, zeta: f64) -> f64 {
+    if zeta <= 0.0 {
+        panic!("Damping ratio must be a positive number");
+    }
+    omega.sin() * zeta
+}
+
 pub struct Biquad {
     input_scale: f64,
     prev_input_scale: [f64; 2],
