@@ -24,7 +24,10 @@ impl LowPass {
 
 impl Filter for LowPass {
     fn setup(&mut self, starting_val: f64) {
-        self.biquad.setup(starting_val);
+        // Set initial conditions such that filter is at steady state.
+        let prev_input = starting_val;
+        let prev_output = starting_val;
+        self.biquad.set_initial_conditions(prev_input, prev_output);
     }
 
     fn update(&mut self, input: f64) -> f64 {

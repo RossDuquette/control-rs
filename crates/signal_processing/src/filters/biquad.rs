@@ -41,6 +41,13 @@ impl Biquad {
             prev_output: [0.0, 0.0],
         }
     }
+
+    pub fn set_initial_conditions(&mut self, input: f64, output: f64) {
+        for i in 0..2 {
+            self.prev_input[i] = input;
+            self.prev_output[i] = output;
+        }
+    }
 }
 
 impl Filter for Biquad {

@@ -24,7 +24,10 @@ impl HighPass {
 
 impl Filter for HighPass {
     fn setup(&mut self, starting_val: f64) {
-        self.biquad.setup(starting_val);
+        // Set initial condition such that it will remove the DC offset.
+        let prev_input = starting_val;
+        let prev_output = 0.0;
+        self.biquad.set_initial_conditions(prev_input, prev_output);
     }
 
     fn update(&mut self, input: f64) -> f64 {
