@@ -1,6 +1,7 @@
-pub mod filter;
-mod filters;
+mod filter;
+pub use filter::Filter;
 
+mod filters;
 pub use filters::bias::Bias;
 pub use filters::biquad::Biquad;
 pub use filters::gain::Gain;
