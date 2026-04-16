@@ -2,7 +2,7 @@ build:
 	cargo build --release
 
 test:
-	cargo test -- --nocapture
+	cargo test --lib --bins --tests
 
 format-dry:
 	@cargo fmt --check
