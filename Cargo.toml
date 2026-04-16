@@ -1,5 +1,9 @@
 [workspace]
 resolver = "2"
 members = [
+    "crates/controllers",
     "crates/signal_processing",
 ]
+
+[workspace.dependencies]
+signal_processing = { path = "crates/signal_processing" }
