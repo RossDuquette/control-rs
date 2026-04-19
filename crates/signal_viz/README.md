@@ -4,7 +4,8 @@
 `signal_processing` crate.
 
 It lets you build an input signal from multiple stages, run that signal through
-a chain of filters, and inspect the resulting waveforms with plots.
+a chain of filters, and inspect the resulting waveforms on a single overlay
+plot.
 
 ## What the GUI is for
 
@@ -57,13 +58,12 @@ Available filter stages:
 The GUI validates user-entered parameters before constructing filters so common
 invalid settings are reported in the UI instead of crashing the app.
 
-## Plots
+## Plot
 
-The app renders:
+The app renders one overlay plot that includes:
 
-- an input plot
-- an output plot
-- an overlay plot that shows both series together
+- the raw input signal
+- one line for each filter stage output in the chain
 
 Sampling rate and signal duration are configurable from the side panel.
 

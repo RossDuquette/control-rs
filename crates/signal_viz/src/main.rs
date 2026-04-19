@@ -79,36 +79,9 @@ impl App for SignalVizApp {
         CentralPanel::default().show(ctx, |ui| match plot_result {
             Ok(plot_data) => {
                 ScrollArea::vertical().show(ui, |ui| {
-                    ui.heading("Input");
-                    Plot::new("input_plot")
-                        .height(260.0)
-                        .legend(Legend::default())
-                        .show(ui, |plot_ui| {
-                            plot_ui.line(Line::new(
-                                "Input",
-                                PlotPoints::from_iter(plot_data.input_points.iter().copied()),
-                            ));
-                        });
-
-                    ui.separator();
-                    ui.heading("Output");
-                    Plot::new("output_plot")
-                        .height(260.0)
-                        .legend(Legend::default())
-                        .show(ui, |plot_ui| {
-                            plot_ui.line(
-                                Line::new(
-                                    "Output",
-                                    PlotPoints::from_iter(plot_data.output_points.iter().copied()),
-                                )
-                                .color(Color32::LIGHT_GREEN),
-                            );
-                        });
-
-                    ui.separator();
                     ui.heading("Overlay");
                     Plot::new("overlay_plot")
-                        .height(260.0)
+                        .height(820.0)
                         .legend(Legend::default())
                         .show(ui, |plot_ui| {
                             plot_ui.line(
@@ -118,13 +91,15 @@ impl App for SignalVizApp {
                                 )
                                 .color(Color32::LIGHT_BLUE),
                             );
-                            plot_ui.line(
-                                Line::new(
-                                    "Output",
-                                    PlotPoints::from_iter(plot_data.output_points.iter().copied()),
-                                )
-                                .color(Color32::LIGHT_GREEN),
-                            );
+                            for (index, series) in plot_data.filter_outputs.iter().enumerate() {
+                                plot_ui.line(
+                                    Line::new(
+                                        series.label.clone(),
+                                        PlotPoints::from_iter(series.points.iter().copied()),
+                                    )
+                                    .color(filter_color(index)),
+                                );
+                            }
                         });
                 });
             }
@@ -303,8 +278,20 @@ impl SignalVizApp {
         let sample_count =
             ((self.sample_rate_hz * self.duration_secs).round() as usize).clamp(2, 20_000);
         let mut filters = self.build_filters()?;
+        let filter_labels = self
+            .filter_stages
+            .iter()
+            .enumerate()
+            .map(|(index, stage)| format!("{}. {}", index + 1, stage.kind.label()))
+            .collect::<Vec<_>>();
         let mut input_points = Vec::with_capacity(sample_count);
-        let mut output_points = Vec::with_capacity(sample_count);
+        let mut filter_outputs = filter_labels
+            .into_iter()
+            .map(|label| FilterSeries {
+                label,
+                points: Vec::with_capacity(sample_count),
+            })
+            .collect::<Vec<_>>();
 
         for sample_index in 0..sample_count {
             let time = sample_index as f64 / self.sample_rate_hz;
@@ -322,14 +309,16 @@ impl SignalVizApp {
                 }
             }
 
-            let output = apply_filters(&mut filters, input);
             input_points.push([time, input]);
-            output_points.push([time, output]);
+            let outputs = apply_filters(&mut filters, input);
+            for (series, output) in filter_outputs.iter_mut().zip(outputs) {
+                series.points.push([time, output]);
+            }
         }
 
         Ok(PlotData {
             input_points,
-            output_points,
+            filter_outputs,
         })
     }
 
@@ -349,17 +338,24 @@ fn number_row(ui: &mut egui::Ui, label: &str, value: &mut f64, speed: f64) {
     });
 }
 
-fn apply_filters(filters: &mut [Box<dyn Filter>], input: f64) -> f64 {
+fn apply_filters(filters: &mut [Box<dyn Filter>], input: f64) -> Vec<f64> {
     let mut output = input;
+    let mut outputs = Vec::with_capacity(filters.len());
     for filter in filters {
         output = filter.update(output);
+        outputs.push(output);
     }
-    output
+    outputs
 }
 
 struct PlotData {
     input_points: Vec<[f64; 2]>,
-    output_points: Vec<[f64; 2]>,
+    filter_outputs: Vec<FilterSeries>,
+}
+
+struct FilterSeries {
+    label: String,
+    points: Vec<[f64; 2]>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -464,6 +460,21 @@ impl FilterKind {
             Self::Biquad => "Biquad",
         }
     }
+}
+
+fn filter_color(index: usize) -> Color32 {
+    const COLORS: [Color32; 8] = [
+        Color32::LIGHT_GREEN,
+        Color32::LIGHT_RED,
+        Color32::GOLD,
+        Color32::KHAKI,
+        Color32::LIGHT_YELLOW,
+        Color32::LIGHT_GRAY,
+        Color32::from_rgb(255, 160, 160),
+        Color32::from_rgb(180, 160, 255),
+    ];
+
+    COLORS[index % COLORS.len()]
 }
 
 struct FilterStage {
