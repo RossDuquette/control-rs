@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/controllers",
     "crates/signal_processing",
+    "crates/signal_viz",
 ]
 
 [workspace.dependencies]

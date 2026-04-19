@@ -1,0 +1,10 @@
+[package]
+name = "signal_viz"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+eframe = "0.33"
+egui = "0.33"
+egui_plot = "0.34"
+signal_processing = { workspace = true }
