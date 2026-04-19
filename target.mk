@@ -16,5 +16,8 @@ lint-dry:
 lint:
 	@cargo clippy --fix --allow-dirty
 
+doc:
+	@cargo doc --no-deps
+
 clean:
 	@rm -rf ./target/
